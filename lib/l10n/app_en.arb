@@ -1,0 +1,18 @@
+{
+  "market": "Market",
+  "sell": "Sell",
+  "orders": "Orders",
+  "profile": "Profile",
+  "searchHint": "Search for accounts, cards...",
+  "login": "Login",
+  "email": "Email",
+  "password": "Password",
+  "createAccount": "Create Account",
+  "saveChanges": "Save Changes",
+  "editProfile": "Edit Profile",
+  "settings": "Settings",
+  "language": "Language",
+  "logout": "Logout",
+  "wallet": "Wallet",
+  "balance": "Balance"
+}

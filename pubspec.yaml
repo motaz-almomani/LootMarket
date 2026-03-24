@@ -1,0 +1,45 @@
+name: lootmarket
+description: "A marketplace for gaming products."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: '>=3.2.3 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+  firebase_core: ^2.24.2
+  firebase_auth: ^4.15.3
+  firebase_analytics: ^10.7.4 # أضيفت لحل خطأ main.dart
+  cloud_firestore: ^4.13.6
+  cupertino_icons: ^1.0.6
+  shared_preferences: ^2.2.2
+  provider: ^6.1.1
+  flutter_bloc: ^8.1.3
+  get_it: ^7.6.4
+  dio: ^5.4.0
+  equatable: ^2.0.5
+  dartz: ^0.10.1
+  web_socket_channel: ^2.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/LootMarket logo design with bold colors.png"
+  min_sdk_android: 21
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/

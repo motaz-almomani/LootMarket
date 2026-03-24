@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "311447272408",
+    "project_id": "lootmarket-b8939",
+    "storage_bucket": "lootmarket-b8939.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:311447272408:android:29f8a29bce10fff4cf90ad",
+        "android_client_info": {
+          "package_name": "LootMarket.motaza.lootmarket"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAXqUjbHfd9fo8v287l_u-v-nNPkq-DBg0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
