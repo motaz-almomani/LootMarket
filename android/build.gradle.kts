@@ -4,8 +4,6 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        // إضافة الـ classpath الخاص بـ Google Services
-        classpath("com.google.gms:google-services:4.4.0")
     }
 }
 

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'dart:async';
 import '../../../l10n/app_localizations.dart';
+import '../../blocs/products/product_cubit.dart';
+import '../../blocs/products/product_state.dart';
 import 'product_details_page.dart';
 
 class ProductListPage extends StatefulWidget {
@@ -12,6 +16,20 @@ class ProductListPage extends StatefulWidget {
 class _ProductListPageState extends State<ProductListPage> {
   String selectedCategory = "All";
   final List<String> categories = ["All", "Accounts", "Gift Cards", "Hardware", "Services"];
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      context.read<ProductCubit>().loadProducts(category: selectedCategory, search: query);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +47,7 @@ class _ProductListPageState extends State<ProductListPage> {
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: TextField(
+              onChanged: _onSearchChanged,
               decoration: InputDecoration(
                 hintText: l10n.searchHint,
                 prefixIcon: const Icon(Icons.search, color: Colors.blueAccent),
@@ -57,6 +76,7 @@ class _ProductListPageState extends State<ProductListPage> {
                     setState(() {
                       selectedCategory = categories[index];
                     });
+                    context.read<ProductCubit>().loadProducts(category: selectedCategory);
                   },
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -85,19 +105,46 @@ class _ProductListPageState extends State<ProductListPage> {
 
           const SizedBox(height: 10),
 
-          // Product Grid Section
+          // Real-time Product Grid from FastAPI
           Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.all(12),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.8,
-              ),
-              itemCount: 10,
-              itemBuilder: (context, index) {
-                return _buildProductCard(context);
+            child: BlocBuilder<ProductCubit, ProductState>(
+              builder: (context, state) {
+                if (state is ProductLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (state is ProductsLoaded) {
+                  if (state.products.isEmpty) {
+                    return const Center(child: Text("No products found", style: TextStyle(color: Colors.white54)));
+                  }
+                  return GridView.builder(
+                    padding: const EdgeInsets.all(12),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 0.8,
+                    ),
+                    itemCount: state.products.length,
+                    itemBuilder: (context, index) {
+                      final product = state.products[index];
+                      return _buildProductCard(context, product);
+                    },
+                  );
+                } else if (state is ProductError) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text("Error: ${state.message}", style: const TextStyle(color: Colors.red)),
+                        const SizedBox(height: 10),
+                        ElevatedButton(
+                          onPressed: () => context.read<ProductCubit>().loadProducts(),
+                          child: const Text("Retry"),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                return const SizedBox();
               },
             ),
           ),
@@ -106,7 +153,7 @@ class _ProductListPageState extends State<ProductListPage> {
     );
   }
 
-  Widget _buildProductCard(BuildContext context) {
+  Widget _buildProductCard(BuildContext context, dynamic product) {
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -129,28 +176,28 @@ class _ProductListPageState extends State<ProductListPage> {
             Expanded(
               child: Center(
                 child: Icon(
-                  selectedCategory == "Gift Cards" ? Icons.card_giftcard : Icons.videogame_asset,
+                  product.type == "physical" ? Icons.hardware : Icons.videogame_asset,
                   size: 60,
                   color: Colors.blueAccent,
                 ),
               ),
             ),
             const SizedBox(height: 10),
-            const Text(
-              "Steam Account",
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+            Text(
+              product.title,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
+              children: [
                 Text(
-                  "\$25.00",
-                  style: TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.bold),
+                  "\$${product.price}",
+                  style: const TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.bold),
                 ),
-                Icon(Icons.add_shopping_cart, size: 18, color: Colors.white54),
+                const Icon(Icons.add_shopping_cart, size: 18, color: Colors.white54),
               ],
             ),
           ],

@@ -88,10 +88,10 @@ class AdminDashboardPage extends StatelessWidget {
             children: [
               const Icon(Icons.gavel, color: Colors.orange),
               const SizedBox(width: 16),
-              Expanded(
+              const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text('Order #TRX-9901', style: TextStyle(fontWeight: FontWeight.bold)),
                     Text('Buyer: Ahmed | Seller: GamesStore', style: TextStyle(fontSize: 12)),
                   ],

@@ -7,10 +7,11 @@ class ProductCubit extends Cubit<ProductState> {
 
   ProductCubit(this.productService) : super(ProductInitial());
 
-  Future<void> loadProducts() async {
+  // تم تحديث الدالة لتدعم الفلترة والبحث
+  Future<void> loadProducts({String? category, String? search}) async {
     emit(ProductLoading());
     try {
-      final products = await productService.getProducts();
+      final products = await productService.getProducts(category: category, search: search);
       emit(ProductsLoaded(products));
     } catch (e) {
       emit(ProductError(e.toString()));

@@ -45,5 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>LootMarket needs access to photo library to upload product images.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>LootMarket needs access to camera to take product photos.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>LootMarket needs access to microphone.</string>
 </dict>
 </plist>

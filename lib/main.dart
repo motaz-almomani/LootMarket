@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_analytics/firebase_analytics.dart';
-import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'injection_container.dart' as di;
 import 'presentation/blocs/auth/auth_cubit.dart';
@@ -17,24 +14,13 @@ import 'presentation/pages/home/home_page.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  bool firebaseInitialized = false;
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    firebaseInitialized = true;
-  } catch (e) {
-    debugPrint("Firebase initialization error: $e");
-  }
-  
   await di.init();
   
-  runApp(LootMarketApp(firebaseInitialized: firebaseInitialized));
+  runApp(const LootMarketApp());
 }
 
 class LootMarketApp extends StatelessWidget {
-  final bool firebaseInitialized;
-  const LootMarketApp({super.key, required this.firebaseInitialized});
+  const LootMarketApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -61,10 +47,6 @@ class LootMarketApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            // لا نضيق الـ Observer إلا إذا تم تهيئة Firebase بنجاح
-            navigatorObservers: firebaseInitialized 
-                ? [FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance)] 
-                : [],
             home: const HomePage(),
           );
         },

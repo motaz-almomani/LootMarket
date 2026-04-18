@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'wallet_page.dart';
 import 'settings_page.dart';
 import '../auth/login_page.dart';
 
@@ -35,20 +34,6 @@ class ProfilePage extends StatelessWidget {
             style: TextStyle(color: Colors.grey),
           ),
           const SizedBox(height: 20),
-          const Divider(color: Colors.white12),
-          // Wallet
-          ListTile(
-            leading: const Icon(Icons.account_balance_wallet, color: Colors.blue),
-            title: const Text("My Wallet", style: TextStyle(color: Colors.white)),
-            subtitle: const Text("View balance and transactions", style: TextStyle(color: Colors.grey)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.white24),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const WalletPage()),
-              );
-            },
-          ),
           const Divider(color: Colors.white12),
           // Settings
           ListTile(

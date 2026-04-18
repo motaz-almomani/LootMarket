@@ -20,9 +20,9 @@ class TradeRoomPage extends StatelessWidget {
               color: Colors.grey[900],
               border: const Border(bottom: BorderSide(color: Colors.white10)),
             ),
-            child: Column(
+            child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
                   "Order #2843",
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),

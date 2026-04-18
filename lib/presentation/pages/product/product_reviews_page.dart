@@ -13,10 +13,10 @@ class ReviewsPage extends StatelessWidget {
         itemCount: 10,
         itemBuilder: (context, index){
 
-          return ListTile(
-            leading: const Icon(Icons.star, color: Colors.amber),
-            title: const Text("Great seller!"),
-            subtitle: const Text("Very fast delivery"),
+          return const ListTile(
+            leading: Icon(Icons.star, color: Colors.amber),
+            title: Text("Great seller!"),
+            subtitle: Text("Very fast delivery"),
           );
         },
       ),

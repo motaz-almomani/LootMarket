@@ -12,7 +12,6 @@ class AppTheme {
       primary: AppColors.primary,
       secondary: AppColors.secondary,
       surface: AppColors.card,
-      background: AppColors.background,
     ),
 
     appBarTheme: const AppBarTheme(

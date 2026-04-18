@@ -1,31 +1,26 @@
 import 'package:dartz/dartz.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/errors/failures.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../datasources/remote/auth_service.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  final FirebaseAuth firebaseAuth;
+  final AuthService authService;
 
-  AuthRepositoryImpl(this.firebaseAuth);
+  AuthRepositoryImpl(this.authService);
 
   @override
   Future<Either<Failure, UserEntity>> login(String email, String password) async {
     try {
-      final userCredential = await firebaseAuth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      final token = await authService.login(email, password);
+      final userModel = await authService.getMe();
       
-      final user = userCredential.user;
       return Right(UserEntity(
-        id: user!.uid,
-        email: user.email!,
-        fullName: user.displayName ?? "User",
-        role: "user", // أضيفت لحل خطأ الـ Constructor
+        id: userModel.id,
+        email: userModel.email,
+        fullName: userModel.fullName,
+        role: userModel.role,
       ));
-    } on FirebaseAuthException catch (e) {
-      return Left(AuthFailure(e.message ?? "Login failed"));
     } catch (e) {
       return Left(AuthFailure(e.toString()));
     }
@@ -34,22 +29,14 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<Failure, UserEntity>> register(String email, String password, String fullName) async {
     try {
-      final userCredential = await firebaseAuth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      
-      final user = userCredential.user;
-      await user?.updateDisplayName(fullName);
+      final userModel = await authService.register(email, password, fullName);
       
       return Right(UserEntity(
-        id: user!.uid,
-        email: user.email!,
-        fullName: fullName,
-        role: "user", // أضيفت لحل خطأ الـ Constructor
+        id: userModel.id,
+        email: userModel.email,
+        fullName: userModel.fullName,
+        role: userModel.role,
       ));
-    } on FirebaseAuthException catch (e) {
-      return Left(AuthFailure(e.message ?? "Registration failed"));
     } catch (e) {
       return Left(AuthFailure(e.toString()));
     }
@@ -57,21 +44,21 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
-    await firebaseAuth.signOut();
+    await authService.logout();
   }
 
   @override
   Future<Either<Failure, UserEntity>> getMe() async {
-    final user = firebaseAuth.currentUser;
-    if (user != null) {
+    try {
+      final userModel = await authService.getMe();
       return Right(UserEntity(
-        id: user.uid,
-        email: user.email!,
-        fullName: user.displayName ?? "User",
-        role: "user", // أضيفت لحل خطأ الـ Constructor
+        id: userModel.id,
+        email: userModel.email,
+        fullName: userModel.fullName,
+        role: userModel.role,
       ));
-    } else {
-      return Left(AuthFailure("No user logged in"));
+    } catch (e) {
+      return const Left(AuthFailure("No user logged in"));
     }
   }
 }

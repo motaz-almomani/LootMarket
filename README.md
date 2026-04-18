@@ -9,11 +9,8 @@
 *   **🛒 Marketplace Explorer**: Browse thousands of offers across various categories (Accounts, Gift Cards, Services).
 *   **🔍 Smart Search & Filtering**: Advanced search functionality with category-based filtering for quick access.
 *   **💬 Trade Room (Real-time Chat)**: A dedicated trading room for each order to facilitate direct communication between buyers and sellers.
-*   **🔐 Secure Authentication**: Real-world login and registration powered by **Firebase Authentication**.
-*   **💳 Digital Wallet**: Track your balance and financial transactions directly within the app.
-*   **🌐 Multi-language Support**: Fully supports **Arabic** and **English** with complete Right-to-Left (RTL) and Left-to-Right (LTR) orientation switching.
-*   **⭐ Review System**: Built-in rating system to ensure seller quality and build a trusted community.
-*   **📈 Performance Insights**: Integrated with **Firebase Analytics** to monitor app performance and user behavior.
+*   **🔐 Secure Authentication**: Real-world login and registration.
+*   **📈 Performance Insights**: Monitor app performance and user behavior.
 
 ---
 
@@ -21,7 +18,7 @@
 
 *   **Frontend**: Flutter (Dart)
 *   **State Management**: Bloc / Cubit
-*   **Backend Services**: Firebase (Core, Auth, Analytics, Firestore)
+*   **Backend Services**: Custom API (Dio & WebSocket)
 *   **Dependency Injection**: GetIt
 *   **Networking**: Dio & WebSocket
 *   **Localization**: Flutter Intl (ARB files)
@@ -48,11 +45,7 @@
     flutter pub run flutter_launcher_icons
     ```
 
-4.  **Firebase Setup**:
-    *   Add your `google-services.json` file to the `android/app/` directory.
-    *   Enable **Email/Password Authentication** in the Firebase Console.
-
-5.  **Run the App**:
+4.  **Run the App**:
     ```bash
     flutter run
     ```

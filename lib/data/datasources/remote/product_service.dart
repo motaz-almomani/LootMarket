@@ -6,11 +6,11 @@ class ProductService {
 
   ProductService(this._apiService);
 
-  // جلب قائمة المنتجات مع الفلترة
-  Future<List<ProductModel>> getProducts({int skip = 0, int limit = 100}) async {
+  // جلب المنتجات مع دعم الفلترة والبحث
+  Future<List<ProductModel>> getProducts({String? category, String? search}) async {
     final response = await _apiService.get('/products', queryParameters: {
-      'skip': skip,
-      'limit': limit,
+      if (category != null && category != "All") 'category': category,
+      if (search != null && search.isNotEmpty) 'search': search,
     });
     
     return (response.data as List)
@@ -18,13 +18,11 @@ class ProductService {
         .toList();
   }
 
-  // إضافة منتج جديد (رقمي أو مادي)
   Future<ProductModel> createProduct(Map<String, dynamic> productData) async {
     final response = await _apiService.post('/products', data: productData);
     return ProductModel.fromJson(response.data);
   }
 
-  // جلب تفاصيل منتج معين
   Future<ProductModel> getProductDetails(String productId) async {
     final response = await _apiService.get('/products/$productId');
     return ProductModel.fromJson(response.data);

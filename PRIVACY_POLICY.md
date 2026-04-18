@@ -22,7 +22,7 @@ We collect details of transactions you carry out through the app, including:
 *   Wallet balance and transaction logs
 
 ### Usage and Device Information
-We use **Firebase Analytics** and **Firebase Performance Monitoring** to collect data on how you interact with the app. This includes:
+We use analytics tools to collect data on how you interact with the app. This includes:
 *   Device model and OS version
 *   App usage patterns
 *   In-app events (e.g., button clicks, page views)
@@ -39,11 +39,11 @@ We use the collected information to:
 ## 3. Sharing Your Information
 We do not sell your personal data. We may share information in the following situations:
 *   **With Other Users**: Your username and ratings are visible to others to facilitate trading.
-*   **Service Providers**: We share data with third-party vendors like **Firebase (Google)** to provide authentication, database, and analytics services.
+*   **Service Providers**: We share data with third-party vendors to provide authentication, database, and analytics services.
 *   **Legal Requirements**: We may disclose your information if required by law or to protect our rights.
 
 ## 4. Security
-We use **Firebase Authentication** and secure database rules to protect your data. However, no method of transmission over the internet is 100% secure, so we cannot guarantee absolute security.
+We use secure authentication and database rules to protect your data. However, no method of transmission over the internet is 100% secure, so we cannot guarantee absolute security.
 
 ## 5. Your Choices
 *   **Account Information**: You can update your profile details within the app settings.

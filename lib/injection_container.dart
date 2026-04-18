@@ -1,7 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'core/network/api_service.dart';
 import 'data/datasources/remote/auth_service.dart';
 import 'data/datasources/remote/product_service.dart';
@@ -41,14 +40,13 @@ Future<void> init() async {
   final sharedPreferences = await SharedPreferences.getInstance();
   sl.registerLazySingleton(() => sharedPreferences);
   
-  // تسجيل FirebaseAuth
-  sl.registerLazySingleton(() => FirebaseAuth.instance);
-
   sl.registerLazySingleton(() => Dio(
     BaseOptions(
-      baseUrl: 'http://127.0.0.1:8000/api/v1',
-      connectTimeout: const Duration(seconds: 20),
-      receiveTimeout: const Duration(seconds: 20),
+      baseUrl: 'http://10.0.2.2:8000/api/v1', 
+      // زيادة وقت الانتظار لـ 30 ثانية لتجنب الـ Timeout
+      connectTimeout: const Duration(seconds: 30),
+      receiveTimeout: const Duration(seconds: 30),
+      sendTimeout: const Duration(seconds: 30),
     ),
   ));
 }
