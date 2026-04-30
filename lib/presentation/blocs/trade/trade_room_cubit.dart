@@ -1,51 +1,76 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:web_socket_channel/web_socket_channel.dart';
-import '../../../core/network/api_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../domain/entities/trade_message_entity.dart';
+import '../../../domain/entities/trade_room_entity.dart';
 import 'trade_room_state.dart';
 
 class TradeRoomCubit extends Cubit<TradeRoomState> {
-  final ApiService apiService;
-  WebSocketChannel? _channel;
+  final FirebaseFirestore firestore;
   StreamSubscription? _streamSubscription;
 
-  TradeRoomCubit(this.apiService) : super(TradeRoomInitial());
+  TradeRoomCubit(this.firestore) : super(TradeRoomInitial());
 
-  // Connect to Real-time Chat via WebSocket
   Future<void> connectToRoom(String roomId) async {
     emit(TradeRoomLoading());
+    _streamSubscription?.cancel();
+    
     try {
-      // استخدام 10.0.2.2 ليعمل على المحاكي
-      final wsUrl = 'ws://10.0.2.2:8000/api/v1/trades/ws/trade-room/$roomId';
-      _channel = WebSocketChannel.connect(Uri.parse(wsUrl));
+      // جلب بيانات الغرفة أولاً
+      final roomDoc = await firestore.collection('trade_rooms').doc(roomId).get();
+      if (!roomDoc.exists) {
+        emit(const TradeRoomError("Room not found"));
+        return;
+      }
 
-      _streamSubscription = _channel!.stream.listen((data) {
-        // Handle incoming message
-      }, onError: (error) {
-        emit(TradeRoomError("Connection lost: $error"));
+      final room = TradeRoomEntity(
+        id: roomDoc.id,
+        orderId: roomDoc['orderId'],
+        buyerId: roomDoc['buyerId'],
+        sellerId: roomDoc['sellerId'],
+        status: roomDoc['status'],
+      );
+
+      // الاستماع للرسائل بشكل فوري
+      _streamSubscription = firestore
+          .collection('trade_rooms')
+          .doc(roomId)
+          .collection('messages')
+          .orderBy('createdAt', descending: true)
+          .snapshots()
+          .listen((snapshot) {
+        final messages = snapshot.docs.map((doc) {
+          return TradeMessageEntity(
+            id: doc.id,
+            senderId: doc['senderId'],
+            message: doc['text'],
+            timestamp: (doc['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          );
+        }).toList();
+        
+        emit(TradeRoomLoaded(room: room, messages: messages));
       });
-
-      // Initial load via API
-      await loadMessages(roomId);
     } catch (e) {
       emit(TradeRoomError(e.toString()));
     }
   }
 
-  Future<void> loadMessages(String roomId) async {
-    // محاكاة تحميل الرسائل القديمة
-  }
-
-  void sendMessage(String text) {
-    if (_channel != null && text.isNotEmpty) {
-      _channel!.sink.add(text);
+  Future<void> sendMessage(String roomId, String text, String senderId) async {
+    if (text.trim().isEmpty) return;
+    try {
+      await firestore.collection('trade_rooms').doc(roomId).collection('messages').add({
+        'text': text,
+        'senderId': senderId,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      emit(TradeRoomError(e.toString()));
     }
   }
 
   @override
   Future<void> close() {
     _streamSubscription?.cancel();
-    _channel?.sink.close();
     return super.close();
   }
 }

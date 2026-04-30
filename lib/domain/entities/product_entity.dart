@@ -9,6 +9,7 @@ class ProductEntity extends Equatable {
   final String categoryId;
   final String sellerId;
   final bool isAvailable;
+  final String? imageUrl;
 
   const ProductEntity({
     required this.id,
@@ -19,8 +20,9 @@ class ProductEntity extends Equatable {
     required this.categoryId,
     required this.sellerId,
     required this.isAvailable,
+    this.imageUrl,
   });
 
   @override
-  List<Object?> get props => [id, title, description, price, type, categoryId, sellerId, isAvailable];
+  List<Object?> get props => [id, title, description, price, type, categoryId, sellerId, isAvailable, imageUrl];
 }

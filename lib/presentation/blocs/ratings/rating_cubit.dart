@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import '../../../core/network/api_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../domain/entities/review_entity.dart';
 import '../../../data/models/review_model.dart';
 
@@ -35,27 +35,33 @@ class RatingError extends RatingState {
 }
 
 class RatingCubit extends Cubit<RatingState> {
-  final ApiService apiService;
+  final FirebaseFirestore firestore;
 
-  RatingCubit(this.apiService) : super(RatingInitial());
+  RatingCubit(this.firestore) : super(RatingInitial());
 
   // جلب ملخص تقييمات البائع والمراجعات الأخيرة
   Future<void> getSellerRatingDetails(String sellerId) async {
     emit(RatingLoading());
     try {
-      // 1. جلب الملخص (المتوسط والعدد)
-      final summaryRes = await apiService.get('/ratings/seller/$sellerId/summary');
-      
-      // 2. جلب المراجعات الأخيرة (سأفترض وجود هذا الرابط في الـ API)
-      final reviewsRes = await apiService.get('/ratings/seller/$sellerId/ratings');
-      
-      final List<ReviewEntity> reviews = (reviewsRes.data as List)
-          .map((json) => ReviewModel.fromJson(json))
+      final reviewsSnapshot = await firestore
+          .collection('ratings')
+          .where('sellerId', isEqualTo: sellerId)
+          .orderBy('createdAt', descending: true)
+          .get();
+
+      final List<ReviewEntity> reviews = reviewsSnapshot.docs
+          .map((doc) => ReviewModel.fromFirestore(doc))
           .toList();
 
+      double average = 0;
+      if (reviews.isNotEmpty) {
+        double sum = reviews.fold(0, (prev, element) => prev + element.rating);
+        average = sum / reviews.length;
+      }
+
       emit(SellerRatingInfoLoaded(
-        averageRating: (summaryRes.data['average_rating'] as num).toDouble(),
-        totalReviews: summaryRes.data['total_reviews'] as int,
+        averageRating: average,
+        totalReviews: reviews.length,
         recentReviews: reviews,
       ));
     } catch (e) {
@@ -69,17 +75,19 @@ class RatingCubit extends Cubit<RatingState> {
     required String sellerId,
     required int rating,
     required String comment,
+    required String buyerId,
   }) async {
     emit(RatingLoading());
     try {
-      await apiService.post('/ratings/seller-rating/create', data: {
-        'order_id': orderId,
-        'seller_id': sellerId,
+      await firestore.collection('ratings').add({
+        'orderId': orderId,
+        'sellerId': sellerId,
+        'buyerId': buyerId,
         'rating': rating,
         'comment': comment,
+        'createdAt': FieldValue.serverTimestamp(),
       });
       emit(RatingSuccess());
-      // إعادة تحديث البيانات بعد الإرسال الناجح
       getSellerRatingDetails(sellerId);
     } catch (e) {
       emit(RatingError(e.toString()));

@@ -52,16 +52,31 @@ class _OrdersPageState extends State<OrdersPage> {
             );
           } else if (state is OrderError) {
             return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text("Error: ${state.message}", style: const TextStyle(color: Colors.redAccent)),
-                  const SizedBox(height: 10),
-                  ElevatedButton(
-                    onPressed: () => context.read<OrderCubit>().loadOrders(),
-                    child: const Text("Retry"),
-                  ),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.error_outline, size: 60, color: Colors.redAccent),
+                    const SizedBox(height: 16),
+                    Text(
+                      state.message.contains("logged in") 
+                        ? (l10n.errorUserNotLoggedIn)
+                        : "${l10n.error}: ${state.message}",
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white70, fontSize: 16),
+                    ),
+                    const SizedBox(height: 20),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blueAccent,
+                        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                      ),
+                      onPressed: () => context.read<OrderCubit>().loadOrders(),
+                      child: Text(l10n.retry),
+                    ),
+                  ],
+                ),
               ),
             );
           }
@@ -119,7 +134,7 @@ class _OrdersPageState extends State<OrdersPage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const TradeRoomPage()),
+                  MaterialPageRoute(builder: (_) => TradeRoomPage(roomId: id)),
                 );
               },
               child: Container(

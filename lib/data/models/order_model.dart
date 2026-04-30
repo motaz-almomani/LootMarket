@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/entities/order_entity.dart';
 
 class OrderModel extends OrderEntity {
@@ -9,13 +10,23 @@ class OrderModel extends OrderEntity {
     required super.createdAt,
   });
 
-  factory OrderModel.fromJson(Map<String, dynamic> json) {
+  factory OrderModel.fromFirestore(DocumentSnapshot doc) {
+    Map<String, dynamic> json = doc.data() as Map<String, dynamic>;
     return OrderModel(
-      id: json['id'].toString(),
-      buyerId: json['buyer_id'].toString(),
-      totalAmount: (json['total_amount'] as num).toDouble(),
-      status: json['status'],
-      createdAt: DateTime.parse(json['created_at']),
+      id: doc.id,
+      buyerId: json['buyerId'] ?? '',
+      totalAmount: (json['totalAmount'] as num?)?.toDouble() ?? 0.0,
+      status: json['status'] ?? 'PENDING',
+      createdAt: (json['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
+  }
+
+  Map<String, dynamic> toFirestore() {
+    return {
+      'buyerId': buyerId,
+      'totalAmount': totalAmount,
+      'status': status,
+      'createdAt': FieldValue.serverTimestamp(),
+    };
   }
 }

@@ -1,20 +1,30 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../data/datasources/remote/product_service.dart';
+import '../../../domain/repositories/product_repository.dart';
+import '../../../domain/entities/product_entity.dart';
 import 'product_state.dart';
 
 class ProductCubit extends Cubit<ProductState> {
-  final ProductService productService;
+  final ProductRepository productRepository;
 
-  ProductCubit(this.productService) : super(ProductInitial());
+  ProductCubit(this.productRepository) : super(ProductInitial());
 
-  // تم تحديث الدالة لتدعم الفلترة والبحث
   Future<void> loadProducts({String? category, String? search}) async {
     emit(ProductLoading());
-    try {
-      final products = await productService.getProducts(category: category, search: search);
-      emit(ProductsLoaded(products));
-    } catch (e) {
-      emit(ProductError(e.toString()));
-    }
+    final result = await productRepository.getProducts(category: category, search: search);
+    result.fold(
+      (failure) => emit(ProductError(failure.message)),
+      (products) => emit(ProductsLoaded(products)),
+    );
+  }
+
+  Future<void> addProduct(ProductEntity product) async {
+    emit(ProductLoading());
+    final result = await productRepository.createProduct(product);
+    result.fold(
+      (failure) => emit(ProductError(failure.message)),
+      (_) {
+        loadProducts(); // إعادة تحميل المنتجات بعد الإضافة
+      },
+    );
   }
 }

@@ -1,12 +1,14 @@
 import 'package:get_it/get_it.dart';
-import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'core/network/api_service.dart';
-import 'data/datasources/remote/auth_service.dart';
-import 'data/datasources/remote/product_service.dart';
-import 'data/datasources/remote/order_service.dart';
 import 'domain/repositories/auth_repository.dart';
 import 'data/repositories/auth_repository_impl.dart';
+import 'domain/repositories/product_repository.dart';
+import 'data/repositories/product_repository_impl.dart';
+import 'domain/repositories/order_repository.dart';
+import 'data/repositories/order_repository_impl.dart';
 import 'presentation/blocs/auth/auth_cubit.dart';
 import 'presentation/blocs/products/product_cubit.dart';
 import 'presentation/blocs/orders/order_cubit.dart';
@@ -23,30 +25,26 @@ Future<void> init() async {
   sl.registerFactory(() => OrderCubit(sl()));
   sl.registerFactory(() => RatingCubit(sl()));
   sl.registerFactory(() => TradeRoomCubit(sl()));
-  sl.registerFactory(() => LanguageCubit());
+  sl.registerFactory(() => LanguageCubit(sl()));
 
   //! Domain Layer - Repositories
-  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
-
-  //! Data Layer - Sources & Services
-  sl.registerLazySingleton(() => AuthService(sl()));
-  sl.registerLazySingleton(() => ProductService(sl()));
-  sl.registerLazySingleton(() => OrderService(sl()));
-
-  //! Core Layer - Networking
-  sl.registerLazySingleton(() => ApiService(sl()));
+  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(
+    firebaseAuth: sl(),
+    firestore: sl(),
+  ));
+  sl.registerLazySingleton<ProductRepository>(() => ProductRepositoryImpl(
+    firestore: sl(),
+  ));
+  sl.registerLazySingleton<OrderRepository>(() => OrderRepositoryImpl(
+    firestore: sl(),
+    firebaseAuth: sl(),
+  ));
 
   //! External
   final sharedPreferences = await SharedPreferences.getInstance();
   sl.registerLazySingleton(() => sharedPreferences);
   
-  sl.registerLazySingleton(() => Dio(
-    BaseOptions(
-      baseUrl: 'http://10.0.2.2:8000/api/v1', 
-      // زيادة وقت الانتظار لـ 30 ثانية لتجنب الـ Timeout
-      connectTimeout: const Duration(seconds: 30),
-      receiveTimeout: const Duration(seconds: 30),
-      sendTimeout: const Duration(seconds: 30),
-    ),
-  ));
+  sl.registerLazySingleton(() => FirebaseAuth.instance);
+  sl.registerLazySingleton(() => FirebaseFirestore.instance);
+  sl.registerLazySingleton(() => FirebaseStorage.instance);
 }

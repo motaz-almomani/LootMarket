@@ -34,6 +34,7 @@ class _ProductListPageState extends State<ProductListPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final List<String> categories = [l10n.all, l10n.accounts, l10n.giftCards, l10n.hardware, l10n.services];
 
     return Scaffold(
       appBar: AppBar(
@@ -70,11 +71,13 @@ class _ProductListPageState extends State<ProductListPage> {
               padding: const EdgeInsets.symmetric(horizontal: 12),
               itemCount: categories.length,
               itemBuilder: (context, index) {
-                bool isSelected = selectedCategory == categories[index];
+                // We use the original category names for logic, but l10n for display
+                final List<String> internalCategories = ["All", "Accounts", "Gift Cards", "Hardware", "Services"];
+                bool isSelected = selectedCategory == internalCategories[index];
                 return GestureDetector(
                   onTap: () {
                     setState(() {
-                      selectedCategory = categories[index];
+                      selectedCategory = internalCategories[index];
                     });
                     context.read<ProductCubit>().loadProducts(category: selectedCategory);
                   },
@@ -113,7 +116,7 @@ class _ProductListPageState extends State<ProductListPage> {
                   return const Center(child: CircularProgressIndicator());
                 } else if (state is ProductsLoaded) {
                   if (state.products.isEmpty) {
-                    return const Center(child: Text("No products found", style: TextStyle(color: Colors.white54)));
+                    return Center(child: Text(l10n.noProductsFound, style: const TextStyle(color: Colors.white54)));
                   }
                   return GridView.builder(
                     padding: const EdgeInsets.all(12),
@@ -134,11 +137,11 @@ class _ProductListPageState extends State<ProductListPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text("Error: ${state.message}", style: const TextStyle(color: Colors.red)),
+                        Text("${l10n.error}: ${state.message}", style: const TextStyle(color: Colors.red)),
                         const SizedBox(height: 10),
                         ElevatedButton(
                           onPressed: () => context.read<ProductCubit>().loadProducts(),
-                          child: const Text("Retry"),
+                          child: Text(l10n.retry),
                         ),
                       ],
                     ),
@@ -159,7 +162,7 @@ class _ProductListPageState extends State<ProductListPage> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => const ProductDetailsPage(),
+            builder: (_) => ProductDetailsPage(product: product),
           ),
         );
       },
@@ -175,11 +178,16 @@ class _ProductListPageState extends State<ProductListPage> {
           children: [
             Expanded(
               child: Center(
-                child: Icon(
-                  product.type == "physical" ? Icons.hardware : Icons.videogame_asset,
-                  size: 60,
-                  color: Colors.blueAccent,
-                ),
+                child: product.imageUrl != null
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.network(product.imageUrl, fit: BoxFit.cover),
+                      )
+                    : Icon(
+                        product.type == "physical" ? Icons.hardware : Icons.videogame_asset,
+                        size: 60,
+                        color: Colors.blueAccent,
+                      ),
               ),
             ),
             const SizedBox(height: 10),

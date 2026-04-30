@@ -25,6 +25,15 @@ class AuthCubit extends Cubit<AuthState> {
     );
   }
 
+  Future<void> register(String email, String password, String name) async {
+    emit(AuthLoading());
+    final result = await authRepository.register(email, password, name);
+    result.fold(
+      (failure) => emit(AuthError(failure.message)),
+      (user) => emit(AuthAuthenticated(user)),
+    );
+  }
+
   Future<void> logout() async {
     await authRepository.logout();
     emit(AuthUnauthenticated());

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/entities/review_entity.dart';
 
 class ReviewModel extends ReviewEntity {
@@ -10,14 +11,15 @@ class ReviewModel extends ReviewEntity {
     required super.createdAt,
   });
 
-  factory ReviewModel.fromJson(Map<String, dynamic> json) {
+  factory ReviewModel.fromFirestore(DocumentSnapshot doc) {
+    Map<String, dynamic> json = doc.data() as Map<String, dynamic>;
     return ReviewModel(
-      id: json['id'],
-      orderId: json['order_id'],
-      userId: json['user_id'],
-      rating: json['rating'],
+      id: doc.id,
+      orderId: json['orderId'] ?? '',
+      userId: json['userId'] ?? '',
+      rating: (json['rating'] as num?)?.toInt() ?? 0,
       comment: json['comment'],
-      createdAt: DateTime.parse(json['created_at']),
+      createdAt: (json['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
   }
 }

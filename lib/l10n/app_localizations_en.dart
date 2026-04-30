@@ -27,6 +27,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get login => 'Login';
 
   @override
+  String get register => 'Register';
+
+  @override
+  String get name => 'Full Name';
+
+  @override
   String get email => 'Email';
 
   @override
@@ -55,4 +61,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get balance => 'Balance';
+
+  @override
+  String get productTitle => 'Product Title';
+
+  @override
+  String get price => 'Price';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get publishProduct => 'Publish Product';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get hardware => 'Hardware';
+
+  @override
+  String get giftCards => 'Gift Cards';
+
+  @override
+  String get accounts => 'Accounts';
+
+  @override
+  String get services => 'Services';
+
+  @override
+  String get noProductsFound => 'No products found';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get error => 'Error';
+
+  @override
+  String get errorUserNotLoggedIn => 'Error: User not logged in';
+
+  @override
+  String get fillAllFields => 'Please fill all fields and select an image';
+
+  @override
+  String get uploadFailed => 'Failed to upload image';
+
+  @override
+  String get physical => 'Physical';
+
+  @override
+  String get digital => 'Digital';
+
+  @override
+  String get service => 'Service';
+
+  @override
+  String get tradeRoom => 'Trade Room';
+
+  @override
+  String get orderNumber => 'Order #';
+
+  @override
+  String get seller => 'Seller';
+
+  @override
+  String get typeMessage => 'Type a message...';
+
+  @override
+  String get confirmProduct => 'Confirm Product Works';
+
+  @override
+  String get openDispute => 'Open Dispute';
+
+  @override
+  String get chatMessages => 'Chat Messages';
 }
